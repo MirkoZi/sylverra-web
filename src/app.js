@@ -15,7 +15,24 @@ const A = {
   step: 1, sel: { plot: null, species: null, qty: 1, years: 3 },
   cust: store.get('customer', { billing_type: 'private', billing_country: 'Italia' }),
   session: null, portal: null, portalError: null, orders: null,
+  ref: null, // codice ambasciatore applicato: { code, valid, discount_pct, invited_by }
 }
+
+// ---------------------------------------------------------------- programma ambasciatori
+// Il link d'invito porta ?ref=CODICE (o #adotta?ref=CODICE): lo ricordiamo per 60 giorni su questo dispositivo.
+const REF_DAYS = 60
+function rememberRef(code) { code = String(code || '').trim().toUpperCase().replace(/\s+/g, ''); if (/^[A-Z0-9-]{4,24}$/.test(code)) store.set('ref', { code, at: Date.now() }) }
+function savedRef() { const r = store.get('ref', null); return r && Date.now() - r.at < REF_DAYS * 86400000 ? r.code : null }
+async function checkRef(code) {
+  code = String(code || '').trim().toUpperCase().replace(/\s+/g, '')
+  if (!code) { A.ref = null; return null }
+  try { const r = await fn('ambassador-check', { query: { code } }); A.ref = r.valid ? { code: r.code, valid: true, discount_pct: r.discount_pct, invited_by: r.invited_by } : { code, valid: false } }
+  catch { A.ref = { code, valid: false, offline: true } }
+  return A.ref
+}
+const refDiscount = amount => A.ref?.valid ? Math.round(amount * A.ref.discount_pct) / 100 : 0
+const SHARE_BASE = location.origin + '/app/'
+const eur = v => money(v, 'EUR', Number.isInteger(Math.round(Number(v || 0) * 100) / 100) ? 0 : 2)
 
 // ---------------------------------------------------------------- utilità
 let toastT
@@ -95,7 +112,9 @@ function pendingBanner() {
 
 // ---- adozione (4 passi)
 V.adotta = async ({ params }) => {
-  if (params.qty) { A.sel.qty = clampQty(params.qty); history.replaceState(null, '', '#adotta') }
+  if (params.ref) rememberRef(params.ref)
+  if (params.qty || params.ref) { if (params.qty) A.sel.qty = clampQty(params.qty); history.replaceState(null, '', '#adotta') }
+  if (!A.ref && savedRef()) await checkRef(savedRef())
   const c = await loadCatalog()
   if (!c) return `<div class="pad"><h2>Adotta</h2><div class="err">${esc(A.catalogError || 'Catalogo non disponibile')}</div><button class="btn light" data-act="retry-catalog">Riprova</button><p class="muted small center">Puoi anche scriverci dal <a href="${SITE}#contatti">modulo contatti</a>.</p></div>`
   const plots = (c.plots || []).filter(p => p.species?.length)
@@ -143,12 +162,21 @@ V.adotta = async ({ params }) => {
   }
 
   // passo 4: riepilogo
-  const c2 = A.cust
+  const c2 = A.cust, disc = refDiscount(q.chargeNow)
   return `<div class="pad">${back}${prog}<div class="label">Passo 4 di 4</div><h2>Sottoscrivi la tua adozione.</h2>
-    <div class="card"><div class="sum"><span>Lotto</span><b>${esc(P.name)}</b></div><div class="sum"><span>Specie</span><b>${esc(A.sel.species.common_name)}</b></div><div class="sum"><span>Alberi</span><b>${q.qty}</b></div><div class="sum"><span>Piano</span><b>${esc(planLabel(A.sel.species, v => money(v)))}</b></div><div class="sum"><span>Rinnovo automatico</span><b>${money(q.renewalAmount)} il ${fmtDate(q.nextRenewal)}</b></div><div class="sum"><span>Intestatario</span><b>${esc(c2.billing_type === 'company' ? c2.company_name : `${c2.first_name} ${c2.last_name}`)}</b></div><div class="sum"><span>Sul sito comparirai come</span><b>${esc(publicLabel(c2.public_display || 'name', c2.public_name, c2))}</b></div><div class="sum"><span>Email</span><b>${esc(c2.email)}</b></div><div class="sum"><span>Paghi oggi</span><b class="total">${money(q.chargeNow)}</b></div></div>
+    <div class="card"><div class="sum"><span>Lotto</span><b>${esc(P.name)}</b></div><div class="sum"><span>Specie</span><b>${esc(A.sel.species.common_name)}</b></div><div class="sum"><span>Alberi</span><b>${q.qty}</b></div><div class="sum"><span>Piano</span><b>${esc(planLabel(A.sel.species, v => money(v)))}</b></div><div class="sum"><span>Rinnovo automatico</span><b>${money(q.renewalAmount)} il ${fmtDate(q.nextRenewal)}</b></div><div class="sum"><span>Intestatario</span><b>${esc(c2.billing_type === 'company' ? c2.company_name : `${c2.first_name} ${c2.last_name}`)}</b></div><div class="sum"><span>Sul sito comparirai come</span><b>${esc(publicLabel(c2.public_display || 'name', c2.public_name, c2))}</b></div><div class="sum"><span>Email</span><b>${esc(c2.email)}</b></div>${disc ? `<div class="sum"><span>Prezzo</span><span>${eur(q.chargeNow)}</span></div><div class="sum discount"><span>Sconto ambasciatore ${num(A.ref.discount_pct)}%<br><small>codice ${esc(A.ref.code)}${A.ref.invited_by ? ` · ti ha invitato ${esc(A.ref.invited_by)}` : ''}</small></span><b>−${eur(disc)}</b></div>` : ''}<div class="sum"><span>Paghi oggi</span><b class="total">${eur(q.chargeNow - disc)}</b></div></div>
+    ${refBox()}
     <p class="muted small">Gli alberi restano riservati per te 30 minuti. Il pagamento avviene sulla pagina sicura di Stripe. Dopo il pagamento potrai dare un nome e una dedica a ogni albero.</p>
     <div id="payErr"></div>
-    <button class="btn" data-act="pay">Procedi al pagamento · ${money(q.chargeNow)}</button></div>`
+    <button class="btn" data-act="pay">Procedi al pagamento · ${eur(q.chargeNow - disc)}</button></div>`
+}
+// Codice ambasciatore nel riepilogo: applicato (con possibilità di toglierlo) oppure campo per inserirlo
+function refBox() {
+  if (A.ref?.valid) return `<div class="refbox on"><span>🌱 Sconto del ${num(A.ref.discount_pct)}% applicato sul primo pagamento. I rinnovi sono a prezzo pieno.</span><button type="button" class="linkish" data-act="ref-remove">Togli</button></div>`
+  const bad = A.ref && !A.ref.valid
+  return `<details class="refbox" ${bad || A.refOpen ? 'open' : ''}><summary data-act="ref-toggle">Hai un codice ambasciatore?</summary>
+    <form id="refForm" class="refform" novalidate><label for="refCode" class="sr">Codice ambasciatore</label><input id="refCode" name="code" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Es. ROSSI-7K2" value="${esc(A.ref?.code || '')}" ${bad ? 'aria-invalid="true"' : ''}><button class="btn light">Applica</button></form>
+    ${bad ? `<p class="small err">${A.ref.offline ? 'Non riesco a verificare il codice adesso. Riprova tra poco.' : 'Codice non valido o non più attivo. Controllalo oppure prosegui senza.'}</p>` : '<p class="tiny muted">Con il codice di chi ti ha invitato hai il 5% di sconto sul primo pagamento.</p>'}</details>`
 }
 
 // ---- scheda specie: foto (tocca per tutto schermo) e caratteristiche botaniche
@@ -227,11 +255,14 @@ async function pay(btn) {
   btn.disabled = true; btn.textContent = 'Riservo gli alberi…'
   const out = $('#payErr'), q = planQuote(A.sel.species, A.sel.qty), c = A.cust
   try {
-    const order = await fn('commerce-order', { body: { plot_id: A.sel.plot.id, species_id: A.sel.species.id, quantity: q.qty, years: q.billingYears, billing_years: q.billingYears, ...c, renewal_accepted: true, public_display: c.public_display || 'name', public_name: c.public_display === 'custom' ? (c.public_name || '').trim() : null, source: 'app' } })
+    const order = await fn('commerce-order', { body: { plot_id: A.sel.plot.id, species_id: A.sel.species.id, quantity: q.qty, years: q.billingYears, billing_years: q.billingYears, ...c, renewal_accepted: true, public_display: c.public_display || 'name', public_name: c.public_display === 'custom' ? (c.public_name || '').trim() : null, ambassador_code: A.ref?.valid ? A.ref.code : null, source: 'app' } })
     store.set('pendingOrder', { token: order.token, order_code: order.order_code, total: order.total, email: c.email, created_at: new Date().toISOString(), hold_expires_at: order.hold_expires_at })
     btn.textContent = 'Apro il pagamento sicuro…'
     await startCheckout(order.token, out)
-  } catch (e) { out.innerHTML = `<div class="err">${esc(errText(e))}</div>`; btn.disabled = false; btn.textContent = `Procedi al pagamento · ${money(q.chargeNow)}`; if (e.code === 'selection_unavailable') A.catalog = null }
+  } catch (e) {
+    if (e.code === 'invalid_ambassador_code' || e.code === 'own_ambassador_code') { A.ref = { code: A.ref?.code || '', valid: false }; store.set('ref', null); render({ stay: true }); toast(errText(e)); return }
+    out.innerHTML = `<div class="err">${esc(errText(e))}</div>`; btn.disabled = false; btn.textContent = `Procedi al pagamento · ${eur(q.chargeNow - refDiscount(q.chargeNow))}`; if (e.code === 'selection_unavailable') A.catalog = null
+  }
 }
 async function startCheckout(token, out) {
   try {
@@ -321,6 +352,7 @@ V.alberi = async () => {
   const persCard = open.length ? `<a class="card perscall" href="#dediche"><div><b>✎ Nomi e dediche</b><p class="small muted" style="margin:4px 0 0">${done} di ${list.length} ${list.length === 1 ? 'albero personalizzato' : 'alberi personalizzati'}${dl ? ` · puoi modificarli fino al <b>${fmtDate(dl)}</b>` : ''}</p></div><span class="btn small">${list.length > 1 ? 'Scrivi le dediche' : 'Scrivi la dedica'}</span></a>` : ''
   return `<div class="pad"><div class="label">La tua foresta</div><h2>I miei alberi</h2><p class="muted">Ogni albero ha un'identità, un luogo e una storia.</p>
   ${persCard}
+  ${inviteCard(p)}
   <div class="stats" style="margin:14px 0"><div><b>${num(p.summary?.active_trees || 0)}</b><span>attivi</span></div><div><b>${money(p.summary?.paid_amount || 0)}</b><span>versati</span></div><div><b>${num(p.summary?.certificates || 0)}</b><span>certificati</span></div></div>
   ${list.length ? list.map(a => `<a class="card tree" href="#albero/${esc(a.id)}">${thumb(a)}<div><h3>${esc(treeTitle(a))}</h3><p class="muted small">${esc(a.trees?.tree_code || '')} · ${esc(a.trees?.land_plots?.city || a.trees?.land_plots?.name || '')}</p>${persDone(a) ? (a.dedication ? `<p class="small muted" style="margin:4px 0 0">“${esc(a.dedication.length > 48 ? a.dedication.slice(0, 46) + '…' : a.dedication)}”</p>` : '') : persLocked(a) ? '' : '<p class="small" style="margin:4px 0 0;color:#18794e">✎ Dagli nome e dedica</p>'}</div>${pill(a.status)}</a>`).join('') : '<div class="card"><p class="muted">Non hai ancora alberi attivi.</p><a class="btn" href="#adotta">Adotta</a></div>'}</div>`
 }
@@ -432,6 +464,33 @@ async function personalize(form) {
   } catch (e) { msg.innerHTML = `<div class="err">${esc(errText(e))}</div>`; btn.disabled = false }
 }
 
+// ---- invita: codice personale, link da condividere, risultati
+V.invita = async () => {
+  if (!A.session) return needLogin()
+  const p = await loadPortal()
+  if (A.portalError === 'not_linked') return notLinked()
+  const am = p?.ambassador
+  if (!am) return `<div class="pad"><div class="label">Ambasciatori</div><h2>Invita chi vuoi a far crescere un albero.</h2><p class="muted">Il tuo codice personale si attiva con la tua prima adozione.</p><a class="btn" href="#adotta">Adotta un albero</a></div>`
+  const link = `${SHARE_BASE}?ref=${encodeURIComponent(am.code)}#adotta`
+  return `<div class="pad"><div class="label">Ambasciatori Sylverra</div><h2>Invita, e il bosco cresce.</h2>
+    <p class="muted">Chi adotta con il tuo codice ha il <b>${num(am.discount_pct)}% di sconto</b> sul primo pagamento. Tu ricevi il <b>${num(am.commission_pct)}%</b> di quanto paga.</p>
+    <div class="card invite"><div class="label">Il tuo codice</div><div class="code">${esc(am.code)}</div>
+      <div class="btnrow"><button class="btn" data-act="share-invite" data-link="${esc(link)}" data-code="${esc(am.code)}">Condividi il tuo invito</button><button class="btn light" data-act="copy-invite" data-text="${esc(link)}" data-done="Link copiato">Copia il link</button></div>
+      <p class="tiny muted" style="margin:10px 0 0;word-break:break-all">${esc(link)}</p></div>
+    <div class="card"><div class="sum"><span>Persone che hanno adottato con il tuo codice</span><b>${num(am.invited_paid)}</b></div><div class="sum"><span>Commissioni maturate</span><b>${eur(am.commission_due)}</b></div><div class="sum"><span>Commissioni già ricevute</span><b>${eur(am.commission_paid)}</b></div></div>
+    <details class="card faq"><summary>Come funziona</summary><ol class="small"><li>Condividi il link o il codice con amici, famiglia o colleghi.</li><li>Chi adotta con il tuo codice paga il ${num(am.discount_pct)}% in meno sul primo pagamento.</li><li>A pagamento avvenuto ti riconosciamo il ${num(am.commission_pct)}% di quanto ha pagato. Le commissioni maturate vengono liquidate periodicamente: per ricevere la tua scrivici i dati per il bonifico.</li><li>Non vale sul tuo stesso acquisto né sui rinnovi.</li></ol></details>
+  </div>`
+}
+async function shareInvite(b) {
+  const link = b.dataset.link, text = `Ho adottato un albero vero con Sylverra. Con il mio codice ${b.dataset.code} hai il 5% di sconto sulla tua prima adozione:`
+  if (navigator.share) { try { await navigator.share({ title: 'Adotta un albero con Sylverra', text, url: link }); return } catch (e) { if (e?.name === 'AbortError') return } }
+  copyText(`${text} ${link}`, b, 'Invito copiato: incollalo dove vuoi')
+}
+async function copyText(t, b, done) {
+  try { await navigator.clipboard.writeText(t); toast(done) } catch { const i = document.createElement('textarea'); i.value = t; document.body.appendChild(i); i.select(); try { document.execCommand('copy'); toast(done) } catch { toast('Copia non riuscita: tieni premuto sul link') } i.remove() }
+}
+const inviteCard = p => p?.ambassador ? `<a class="card invitecta" href="#invita"><span class="ico" aria-hidden="true">🌱</span><span><b>Invita e regala il ${num(p.ambassador.discount_pct)}%</b><small>Il tuo codice ${esc(p.ambassador.code)}: chi adotta risparmia, tu ricevi il ${num(p.ambassador.commission_pct)}%.</small></span><span aria-hidden="true">›</span></a>` : ''
+
 V.profilo = async () => {
   if (!A.session) return needLogin()
   const p = await loadPortal()
@@ -440,6 +499,7 @@ V.profilo = async () => {
   const ad = p?.adopter || {}, pay = p?.payments || [], certs = p?.certificates || []
   return `<div class="pad"><div class="label">Sylverra ID</div><h2>Ciao${ad.first_name ? ', ' + esc(ad.first_name) : ''}.</h2><p class="muted">${esc(A.session.user?.email || '')}</p>
   ${installCard()}
+  ${inviteCard(p)}
   ${(A.subs || []).length ? `<h3 style="margin-top:22px">Le tue adozioni e i rinnovi</h3>${A.subs.map(subCard).join('')}` : ''}
   <h3 style="margin-top:22px">Pagamenti</h3><div class="card">${pay.length ? pay.map(x => `<div class="sum"><span>Anno ${esc(x.billing_year)} · ${fmtDate(x.due_date)}</span><span>${money(x.amount, x.currency, 2)} ${pill(x.status)}</span></div>`).join('') : '<p class="muted small">Nessun pagamento.</p>'}</div>
   <h3>Certificati</h3><div class="card">${certs.length ? certs.map(c => `<div class="sum"><span><b>${esc(c.certificate_code)}</b><br><small class="muted">${num(c.trees_count)} alberi · fino al ${fmtDate(c.valid_until)}</small></span><span>${c.pdf_url ? `<a href="${esc(c.pdf_url)}" target="_blank" rel="noopener">PDF</a> ` : ''}${pill(c.status)}</span></div>`).join('') : '<p class="muted small">I certificati compaiono qui quando vengono emessi.</p>'}</div>
@@ -501,6 +561,10 @@ document.addEventListener('click', async e => {
   if (a === 'step-back') { if (A.step === 3) readCust(); A.step = Math.max(1, A.step - 1); render() }
   if (a === 'btype') { readCust(); A.cust.billing_type = b.dataset.v; render({ stay: true }) }
   if (a === 'pay') pay(b)
+  if (a === 'ref-remove') { A.ref = null; store.set('ref', null); render({ stay: true }) }
+  if (a === 'ref-toggle') A.refOpen = !b.parentElement.open
+  if (a === 'share-invite') shareInvite(b)
+  if (a === 'copy-invite') copyText(b.dataset.text, b, b.dataset.done || 'Copiato')
   if (a === 'repay') { b.disabled = true; try { await startCheckout(b.dataset.token, $('#payErr')) } catch { b.disabled = false } }
   if (a === 'cancel-order') { if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Tocca di nuovo per annullare l’ordine'; setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = 'Annulla ordine' } }, 4000); return } b.disabled = true; try { await fn('commerce-cancel', { body: { token: b.dataset.token } }); store.set('pendingOrder', null); toast('Ordine annullato'); render() } catch (err) { toast(errText(err)); b.disabled = false } }
   if (a === 'sub-cancel') {
@@ -533,8 +597,15 @@ document.addEventListener('change', e => {
   if (e.target.id === 'qtyInput') { const max = Math.min(MAX_QTY, A.sel.plot.available_trees ?? MAX_QTY); A.sel.qty = Math.min(max, clampQty(e.target.value)); if (Number(e.target.value) > max) toast(`Online massimo ${max} alberi per ordine`); setTimeout(() => render({ stay: true })) }
 })
 document.addEventListener('input', e => { if (e.target.closest?.('#dedForm')) dedRefresh() })
-document.addEventListener('submit', e => {
+document.addEventListener('submit', async e => {
   e.preventDefault()
+  if (e.target.id === 'refForm') {
+    const btn = e.target.querySelector('button'), v = e.target.code.value
+    if (!v.trim()) { e.target.code.focus(); return }
+    btn.disabled = true; btn.textContent = 'Verifico…'
+    const r = await checkRef(v); if (r?.valid) { rememberRef(r.code); toast(`Sconto del ${num(r.discount_pct)}% applicato`) }
+    render({ stay: true }); return
+  }
   if (e.target.id === 'custForm') {
     readCust()
     const errs = validateCustomer(A.cust)
@@ -581,6 +652,7 @@ function setupInstallAndUpdates() {
   setupInstallAndUpdates()
   // Ritorno da Stripe: ?checkout=success|cancel&token=…
   const q = new URLSearchParams(location.search)
+  if (q.get('ref')) { rememberRef(q.get('ref')); q.delete('ref'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + (location.hash || '#adotta')) }
   if (q.get('checkout') && q.get('token')) {
     const h = `#ordine?checkout=${encodeURIComponent(q.get('checkout'))}&token=${encodeURIComponent(q.get('token'))}`
     history.replaceState(null, '', location.pathname + (DEMO ? '?demo=1' : '') + h)

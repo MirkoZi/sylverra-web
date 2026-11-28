@@ -154,3 +154,20 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 .installcard .btnrow2{display:flex;flex-direction:column;align-items:stretch;gap:2px}
 .updatebar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));width:min(456px,calc(100% - 24px));display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--forest);color:#fff;padding:12px 12px 12px 16px;border-radius:18px;box-shadow:0 12px 30px #0003;z-index:40;font-size:14px}
 .updatebar .btn{background:var(--lime);color:var(--forest)}
+
+/* ---- ambasciatori */
+.sum.discount{color:var(--ok)}.sum.discount small{color:var(--muted);font-size:12px}
+.refbox{background:#fff;border:1px dashed var(--line);border-radius:16px;padding:12px 14px;margin:0 0 12px;font-size:14px}
+.refbox summary{cursor:pointer;font-weight:700;color:var(--forest);min-height:32px;display:flex;align-items:center}
+.refbox.on{display:flex;gap:10px;align-items:center;justify-content:space-between;border-style:solid;border-color:#bfe3cd;background:#eef8f2;color:var(--ok)}
+.refform{display:flex;gap:8px;margin:8px 0 6px}.refform input{flex:1;text-transform:uppercase;letter-spacing:.06em;margin:0}.refform .btn{width:auto;margin:0;padding:0 16px}
+.refform input[aria-invalid=true]{border-color:var(--bad)}
+.linkish{background:none;border:0;color:var(--forest);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:8px;min-height:40px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.card.invite .code{font-family:Georgia,serif;font-size:34px;letter-spacing:.06em;color:var(--forest);margin:6px 0 14px}
+.card.invite .btnrow{display:flex;flex-wrap:wrap;gap:8px}.card.invite .btnrow .btn{flex:1 1 180px;margin:0}
+.invitecta{display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit;border:1px solid #d8eadf;background:#f3faf5}
+.invitecta .ico{flex:0 0 40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--lime);font-size:20px}
+.invitecta b{display:block;color:var(--forest)}.invitecta small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.invitecta > span:last-child{margin-left:auto;font-size:22px;color:var(--forest)}
+.faq summary{cursor:pointer;font-weight:700}.faq ol{padding-left:18px;margin:10px 0 0;line-height:1.55}

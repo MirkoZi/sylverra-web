@@ -49,6 +49,8 @@ export const ERRORS = {
   company_data_required: 'Per la fatturazione aziendale servono ragione sociale e P.IVA.',
   selection_unavailable: 'Gli alberi richiesti non sono più disponibili in questo lotto. Riduci la quantità o scegli un altro lotto.',
   inventory_changed: 'La disponibilità è cambiata mentre completavi l’ordine. Riprova.',
+  invalid_ambassador_code: 'Il codice ambasciatore non è valido o non è più attivo. Controllalo oppure prosegui senza.',
+  own_ambassador_code: 'Non puoi usare il tuo stesso codice ambasciatore: condividilo con chi vuoi invitare.',
   order_creation_failed: 'Non è stato possibile creare l’ordine. Riprova tra poco.',
   stripe_not_configured: 'Il pagamento online non è ancora attivo. Il tuo ordine è registrato: ti contatteremo per completarlo.',
   order_not_payable: 'Questo ordine non è più pagabile (già pagato, annullato o scaduto).',

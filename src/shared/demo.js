@@ -38,12 +38,14 @@ const portal = () => ({
   ],
   certificates: [],
   summary: { active_trees: 5, total_payments: 2, paid_amount: 50, outstanding_amount: 50, certificates: 0 },
+  ambassador: { code: 'ROSSI-7K2', status: 'active', discount_pct: 5, commission_pct: 5, invited_paid: 2, commission_due: 6.41, commission_paid: 3.75 },
 })
 
 export async function demoFn(name, { body, query } = {}) {
   await wait()
   switch (name) {
     case 'commerce-catalog': return structuredClone(catalog)
+    case 'ambassador-check': { const c = String(query?.code || '').toUpperCase(); return /^[A-Z0-9-]{4,24}$/.test(c) && c !== 'ROSSI-7K2' ? { valid: true, code: c, discount_pct: 5, invited_by: 'Giulia' } : { valid: false } }
     case 'public-adopters': {
       const H = 3600000, all = [
         ['Famiglia Rossi', 3, 'Pioppo', 2], ['Verdi Industrie S.r.l.', 10, 'Acero campestre', 20, true], ['Un custode Sylverra', 1, 'Farnia', 30, false, true],
