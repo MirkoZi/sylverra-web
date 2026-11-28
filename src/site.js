@@ -195,4 +195,37 @@ $('#certForm').addEventListener('submit', async e => {
 })
 $('#treeForm').addEventListener('submit', e => { e.preventDefault(); location.href = '/tree.html?code=' + encodeURIComponent(e.target.code.value.trim()) })
 
-loadPublic(); loadPrice()
+// ---------------------------------------------------------------- custodi (elenco pubblico adottanti)
+const PERIOD_TXT = { day: 'oggi', week: 'questa settimana', month: 'questo mese', year: 'quest’anno', all: 'finora' }
+const CUST_PAGE = 24
+let cust = { period: 'month', items: [], shown: CUST_PAGE }
+const ago = at => {
+  const m = Math.round((Date.now() - new Date(at).getTime()) / 60000)
+  if (m < 60) return m <= 1 ? 'adesso' : `${m} minuti fa`
+  const h = Math.round(m / 60); if (h < 24) return h === 1 ? '1 ora fa' : `${h} ore fa`
+  const d = Math.round(h / 24); if (d < 7) return d === 1 ? 'ieri' : `${d} giorni fa`
+  return fmtDate(at)
+}
+const initials = n => String(n || '').replace(/[^\p{L}\p{N} ]/gu, '').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '·'
+function renderCust() {
+  const list = $('#custList'), items = cust.items.slice(0, cust.shown)
+  list.innerHTML = items.length ? items.map(x => `<li class="cust ${x.anonymous ? 'anon' : ''}"><span class="av" aria-hidden="true">${x.anonymous ? '🌱' : esc(initials(x.name))}</span><div><b>${esc(x.name)}</b><small>${x.trees === 1 ? '1 albero' : `${num(x.trees)} alberi`} · ${esc((x.species || []).map(s => s.name).join(', '))}${x.city ? ` · ${esc(x.city)}` : ''}<br>${esc(ago(x.at))}</small></div></li>`).join('')
+    : `<li class="custempty">Nessuna nuova adozione ${PERIOD_TXT[cust.period]}. <a href="/app/#adotta">Il prossimo nome può essere il tuo →</a></li>`
+  $('#custMore').classList.toggle('hidden', cust.items.length <= cust.shown)
+}
+async function loadCust(period) {
+  cust = { period, items: [], shown: CUST_PAGE }
+  document.querySelectorAll('#custodi .chip').forEach(c => { const on = c.dataset.period === period; c.classList.toggle('on', on); c.setAttribute('aria-selected', String(on)) })
+  $('#custSum').textContent = ''
+  try {
+    const d = await fn('public-adopters', { query: { period } })
+    if (period !== cust.period) return
+    cust.items = d.items || []
+    $('#custSum').innerHTML = d.adopters ? `<b>${num(d.adopters)}</b> ${d.adopters === 1 ? 'custode' : 'custodi'} · <b>${num(d.trees)}</b> ${d.trees === 1 ? 'albero adottato' : 'alberi adottati'} ${PERIOD_TXT[period]}` : ''
+    renderCust()
+  } catch { $('#custList').innerHTML = '<li class="custempty">Elenco momentaneamente non disponibile. Riprova tra poco.</li>' }
+}
+document.querySelectorAll('#custodi .chip').forEach(c => c.addEventListener('click', () => loadCust(c.dataset.period)))
+$('#custMore')?.addEventListener('click', () => { cust.shown += CUST_PAGE; renderCust() })
+
+loadPublic(); loadPrice(); loadCust('month')

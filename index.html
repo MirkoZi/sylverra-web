@@ -19,7 +19,7 @@
     <div class="wrap nav">
       <a class="brand" href="#top" aria-label="Sylverra"><span class="mark">🌿</span><span><span class="logo">SYLVERRA</span><span class="tag">Natura, resa misurabile</span></span></a>
       <nav class="navlinks" aria-label="Sezioni">
-        <a href="#progetto">Progetto</a><a href="#lotto">Il lotto</a><a href="#come">Come funziona</a><a href="#aziende">Aziende</a><a href="#verifica">Verifica</a><a href="#contatti">Contatti</a>
+        <a href="#progetto">Progetto</a><a href="#lotto">Il lotto</a><a href="#come">Come funziona</a><a href="#custodi">Custodi</a><a href="#aziende">Aziende</a><a href="#verifica">Verifica</a><a href="#contatti">Contatti</a>
       </nav>
       <div class="navcta"><a class="btn dark small" href="/app/#accedi">Area personale</a><a class="btn green small" href="/app/#adotta">Adotta</a></div>
     </div>
@@ -126,6 +126,26 @@
           <li><b>Misurare gli esiti.</b> Sopravvivenza e crescita, non solo la messa a dimora.</li>
           <li><b>Raccontare tutto.</b> Anche ciò che non ha funzionato.</li>
         </ol>
+      </div>
+    </section>
+
+    <section id="custodi">
+      <div class="wrap">
+        <div class="eyebrow">I custodi</div>
+        <h2>Chi ha già adottato.</h2>
+        <p class="body">Ogni nome qui sotto è un albero vero, piantato e seguito nel tempo. Ognuno sceglie come comparire: con il proprio nome, con un nome a scelta o in forma anonima.</p>
+        <div class="custhead">
+          <div class="chips" role="tablist" aria-label="Periodo">
+            <button type="button" class="chip" role="tab" data-period="day">Oggi</button>
+            <button type="button" class="chip" role="tab" data-period="week">Questa settimana</button>
+            <button type="button" class="chip on" role="tab" data-period="month" aria-selected="true">Questo mese</button>
+            <button type="button" class="chip" role="tab" data-period="year">Quest’anno</button>
+            <button type="button" class="chip" role="tab" data-period="all">Sempre</button>
+          </div>
+          <p class="custsum" id="custSum" aria-live="polite"></p>
+        </div>
+        <ol class="custlist" id="custList" aria-live="polite"><li class="custempty">Carico l’elenco…</li></ol>
+        <button type="button" class="btn small dark hidden" id="custMore">Mostra altri</button>
       </div>
     </section>
 

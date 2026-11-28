@@ -44,6 +44,15 @@ export async function demoFn(name, { body, query } = {}) {
   await wait()
   switch (name) {
     case 'commerce-catalog': return structuredClone(catalog)
+    case 'public-adopters': {
+      const H = 3600000, all = [
+        ['Famiglia Rossi', 3, 'Pioppo', 2], ['Verdi Industrie S.r.l.', 10, 'Acero campestre', 20, true], ['Un custode Sylverra', 1, 'Farnia', 30, false, true],
+        ['Giulia B.', 1, 'Pioppo', 60], ['Gli amici del Po', 5, 'Acero campestre', 76], ['Marco83', 2, 'Pioppo', 24 * 9], ['Studio Bianchi', 4, 'Farnia', 24 * 40, true], ['Un custode Sylverra', 1, 'Pioppo', 24 * 200, false, true],
+      ].map(([name, trees, sp, h, company, anonymous]) => ({ name, trees, species: [{ name: sp, n: trees }], company: !!company, anonymous: !!anonymous, plot: 'First Sylverra Land Plot', city: 'Ferrara', at: new Date(Date.now() - h * H).toISOString() }))
+      const lim = { day: 24, week: 24 * 7, month: 24 * 31, year: 24 * 365 }[query?.period] || Infinity
+      const items = all.filter(x => Date.now() - new Date(x.at).getTime() <= lim * H)
+      return { period: query?.period || 'month', adopters: items.length, trees: items.reduce((t, x) => t + x.trees, 0), items }
+    }
     case 'public-site-data': return { version: 3, impact: { trees_total: 48, trees_available: 34, trees_adopted: 14, hectares: 2.42, tree_capacity: 655 }, plots: [{ ...PLOT, area_sqm: 9200, tree_capacity: 255, tree_count: 36, trees_available: 22, trees_adopted: 14 }], trees: [], certificates: [], health: { data_status: 'healthy' } }
     case 'public-lead': if (!body?.name || !body?.email) throw new ApiError('Name and valid email are required', 400); return { ok: true, reference: 'LEAD-DEMO-' + Math.floor(Math.random() * 900 + 100) }
     case 'public-certificate-verify': {
