@@ -157,3 +157,11 @@ footer{border-top:1px solid var(--line);padding:38px 0;color:#aeb9b3;font-size:1
 .custempty{grid-column:1/-1;color:#c4cec8;border:1px dashed var(--line);border-radius:18px;padding:22px;text-align:center}
 .custempty a{color:var(--green)}
 .hidden{display:none!important}
+
+/* ---- impatto sociale e clima */
+.cards2{grid-template-columns:repeat(2,1fr)}
+.card.social{padding:28px}
+.tag2{display:inline-block;margin-bottom:14px;padding:6px 12px;border-radius:999px;background:#6ee7b71f;color:var(--green);font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+#clima .card h3{font-size:19px}
+#impatto .fineprint{margin-top:18px;color:#9fb0a7;font-size:14px}
+@media(max-width:900px){.cards2{grid-template-columns:1fr}}
