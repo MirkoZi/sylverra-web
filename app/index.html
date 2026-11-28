@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Sylverra · La tua natura</title>
+  <meta name="description" content="Adotta un albero reale e seguilo nel tempo: posizione, foto, storia.">
+  <meta name="theme-color" content="#10271d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Sylverra">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="/app/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/app/icons/apple-touch-icon.png">
+</head>
+<body>
+  <div class="shell">
+    <div id="demoBanner" class="demo hidden">DEMO · dati fittizi, nessun addebito</div>
+    <div id="view" class="view" aria-live="polite"></div>
+    <nav class="tabs" aria-label="Navigazione">
+      <a href="#home" data-tab="home"><span>⌂</span>Home</a>
+      <a href="#adotta" data-tab="adotta"><span>＋</span>Adotta</a>
+      <a href="#alberi" data-tab="alberi"><span>♧</span>I miei alberi</a>
+      <a href="#profilo" data-tab="profilo"><span>○</span>Profilo</a>
+    </nav>
+    <div id="toast" class="toast" role="status"></div>
+    <div id="updateBar" class="updatebar hidden" role="status"><span>È disponibile una nuova versione di Sylverra.</span><button type="button" class="btn small" id="updateBtn">Aggiorna</button></div>
+  </div>
+  <script type="module" src="/src/app.js"></script>
+</body>
+</html>

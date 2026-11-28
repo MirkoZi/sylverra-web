@@ -1,0 +1,23 @@
+{
+  "id": "/app/",
+  "name": "Sylverra · La tua natura",
+  "short_name": "Sylverra",
+  "description": "Adotta un albero reale e seguilo nel tempo: posizione, foto, storia.",
+  "lang": "it",
+  "start_url": "/app/#home",
+  "scope": "/app/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f1f0e9",
+  "theme_color": "#10271d",
+  "categories": ["lifestyle", "education"],
+  "icons": [
+    { "src": "/app/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/app/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/app/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "I miei alberi", "url": "/app/#alberi", "icons": [{ "src": "/app/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Adotta un albero", "url": "/app/#adotta", "icons": [{ "src": "/app/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

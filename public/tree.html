@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="description" content="Scheda pubblica di un albero Sylverra: specie, posizione e fotografie nel tempo.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Il mio albero · Sylverra</title>
+<!-- Pagina aperta dai QR stampati sulle etichette (base_url = <admin>/tree.html?t=). Mantenere questo percorso. -->
+<style>
+:root{font-family:Inter,system-ui,sans-serif;color:#edf7f1;background:#07110d;--g:#72e6ab;--m:#9baea5;--p:#0d1b15;--l:#ffffff18}
+*{box-sizing:border-box}body{margin:0;background:#07110d}
+.wrap{max-width:880px;margin:auto;padding:24px 16px}
+.brand{letter-spacing:.18em;font-weight:800;color:var(--g);margin:18px 0}
+.hero,.card{background:var(--p);border:1px solid var(--l);border-radius:24px;overflow:hidden}
+.hero img{width:100%;height:min(52vw,430px);object-fit:cover;background:#0a1510;display:block}
+.content{padding:24px}.tag{font-size:11px;color:var(--g);letter-spacing:.12em;text-transform:uppercase}.muted{color:var(--m)}
+h1{font-size:clamp(30px,6vw,52px);margin:8px 0}
+.btn{display:inline-block;padding:12px 16px;border-radius:12px;background:var(--g);color:#07110d;text-decoration:none;font-weight:800;margin-top:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}.card{padding:18px}
+.timeline{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:16px}
+.timeline article{background:#07110d;border:1px solid var(--l);border-radius:18px;overflow:hidden}.timeline img{width:100%;height:210px;object-fit:cover;display:block}.timeline div{padding:12px}
+form{display:flex;gap:8px;margin-top:12px}input{flex:1;padding:12px;border-radius:12px;border:1px solid var(--l);background:#0004;color:#fff;font:inherit}
+@media(max-width:680px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="wrap"><div class="brand">SYLVERRA</div><div id="app"><p>Caricamento albero…</p></div></main>
+<script>
+const U='https://lpsfqcxfdsjpgnhpvgns.supabase.co';
+const esc=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dt=v=>v?new Date(v).toLocaleDateString('it-IT',{day:'2-digit',month:'long',year:'numeric'}):'—';
+const MT={annual_photo:'Foto annuale',planting_photo:'Piantumazione',maintenance_photo:'Manutenzione',incident_photo:'Segnalazione'};
+const el=document.getElementById('app');
+function lookupForm(note){el.innerHTML=`<section class="card"><h2>Trova un albero</h2><p class="muted">${note||'Inserisci il codice stampato sull’etichetta (es. SYL-10100).'}</p><form id="f"><input name="code" placeholder="SYL-10100" required><button class="btn" style="margin:0">Cerca</button></form></section>`;document.getElementById('f').onsubmit=e=>{e.preventDefault();location.search='?code='+encodeURIComponent(e.target.code.value.trim())}}
+(async()=>{
+ const q=new URLSearchParams(location.search),token=q.get('t'),code=q.get('code');
+ if(!token&&!code)return lookupForm();
+ try{
+  const r=await fetch(`${U}/functions/v1/public-tree-profile?${token?'token='+encodeURIComponent(token):'code='+encodeURIComponent(code)}`,{cache:'no-store'});
+  const d=await r.json().catch(()=>({}));
+  if(r.status===404||d.found===false)return lookupForm('Albero non trovato. Controlla il codice.');
+  if(!r.ok)throw Error(d.error||'Servizio non disponibile');
+  const t=d.tree,a=d.adoption,p=d.position,m=d.media||[];
+  const photo=m[0]?.photo_url||t.photo_url,lat=t.latitude||p?.latitude,lng=t.longitude||p?.longitude;
+  document.title=`${a?.tree_name||t.tree_code} · Sylverra`;
+  el.innerHTML=`<section class="hero">${photo?`<img src="${esc(photo)}" alt="${esc(t.tree_code)}">`:''}<div class="content"><div class="tag">${esc(t.tree_code)}</div><h1>${esc(a?.tree_name||t.common_name||t.species||'Albero Sylverra')}</h1>${a?.dedication?`<p>“${esc(a.dedication)}”</p>`:''}<p class="muted">${esc(t.common_name||t.species||'Specie in aggiornamento')}${t.botanical_name?' · <i>'+esc(t.botanical_name)+'</i>':''} · posizione ${esc(p?.position_code||p?.position_number||'—')}</p>${lat&&lng?`<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lat+','+lng)}">Portami al mio albero</a>`:''}</div></section>
+  <div class="grid"><section class="card"><div class="tag">Adozione</div><h2>${esc(a?.adopter?.display_name||'Disponibile per l’adozione')}</h2><p class="muted">${a?`Dal ${dt(a.start_date)} al ${dt(a.end_date)}`:'Questo albero non è ancora adottato.'}</p></section><section class="card"><div class="tag">Luogo</div><h2>${esc(t.land_plots?.name||t.land_plots?.city||'Lotto Sylverra')}</h2><p class="muted">${esc([t.land_plots?.city,t.land_plots?.country].filter(Boolean).join(', ')||'')}${t.planted_at?' · messo a dimora il '+dt(t.planted_at):''}</p></section></div>
+  <section class="card" style="margin-top:16px"><div class="tag">La sua crescita</div><h2>Timeline fotografica</h2><div class="timeline">${m.length?m.map(x=>`<article><img src="${esc(x.photo_url)}" alt="foto albero" loading="lazy"><div><b>${dt(x.captured_at)}</b><p class="muted">${esc(x.notes||MT[x.media_type]||x.media_type)}</p></div></article>`).join(''):'<p class="muted">La prima fotografia verrà pubblicata dall’operatore Sylverra.</p>'}</div></section>`;
+ }catch(e){el.innerHTML=`<section class="card"><h2>Scheda momentaneamente non disponibile</h2><p class="muted">${esc(e.message==='Failed to fetch'?'Il servizio non risponde. Riprova più tardi.':e.message)}</p></section>`}
+})();
+</script>
+</body>
+</html>

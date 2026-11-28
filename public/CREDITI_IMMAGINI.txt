@@ -1,0 +1,19 @@
+Fotografie con licenza Unsplash (https://unsplash.com/license): uso gratuito anche commerciale, attribuzione non obbligatoria.
+Fonte dei file: repository Divested-Mobile/Wallpapers (file LICENSE.Unsplash) ed elementary/wallpapers.
+- hero-foresta-cascata.webp  Nathan Anderson (unsplash 133042)
+- bosco-lago-aereo.webp      Anton Sharov (unsplash 423618)
+- strada-nel-bosco.webp      Dan Carlson (unsplash 141263)
+- alberi-controluce.webp     Adam Kool (unsplash 11868)
+- lago-di-braies.webp        Luca Bravo (unsplash 149740)
+- felce.webp                 Nick Cooper (Unsplash, da elementary/wallpapers)
+Sono immagini illustrative: non ritraggono i lotti Sylverra.
+
+Mappa (immagini statiche di ripiego, usate solo se i tasselli satellitari non si caricano):
+- lotto-ferrara-satellite.webp, mappa-sanmartino/provincia/regione/italia.webp
+  Esri World Imagery + Esri World Boundaries and Places (export del servizio ArcGIS). Attribuzione richiesta: "Esri, Maxar, Earthstar Geographics".
+
+Specie (app, schede di adozione) — Wikimedia Commons:
+- specie/pioppo-*.webp  "I pioppi bianchi di Villa Ada" — Albarubescens, CC BY-SA 4.0
+- specie/farnia-*.webp  "Fromeréville-les-Vallons 756" — Michiel Hendryckx, CC BY-SA 4.0
+- specie/acero-*.webp   "20131018Acer campestre Hockenheim" — AnRo0002, CC0
+Le immagini CC BY-SA sono ridimensionate e convertite in WebP; l'attribuzione è mostrata nella vista a tutto schermo.

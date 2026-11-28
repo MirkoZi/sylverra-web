@@ -1,1 +1,21 @@
-{"scripts":{"build":"mkdir -p dist/app-preview && cp index.html dist/index.html && cp app-preview/index.html dist/app-preview/index.html"}}
+{
+  "name": "sylverra-web",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "description": "Sito pubblico Sylverra + app adopter (/app/) + scheda albero (/tree.html)",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.57.4",
+    "leaflet": "1.9.4"
+  },
+  "devDependencies": {
+    "vite": "7.3.7"
+  },
+  "engines": { "node": ">=20" }
+}

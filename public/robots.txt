@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /app-preview/
+Sitemap: https://sylverra-app.vercel.app/sitemap.xml
