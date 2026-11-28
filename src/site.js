@@ -228,4 +228,45 @@ async function loadCust(period) {
 document.querySelectorAll('#custodi .chip').forEach(c => c.addEventListener('click', () => loadCust(c.dataset.period)))
 $('#custMore')?.addEventListener('click', () => { cust.shown += CUST_PAGE; renderCust() })
 
-loadPublic(); loadPrice(); loadCust('month')
+// ---------------------------------------------------------------- registro pubblico delle entrate
+// Finché non ci sono pagamenti reali mostriamo un esempio, dichiarato come tale.
+const L_TXT = { day: 'oggi', week: 'questa settimana', month: 'questo mese', year: 'quest’anno', all: 'da sempre' }
+const SAMPLE = [[0.3, 'Benefattore anonimo', 135], [1.5, 'Giulia Ferri', 25], [3, 'Benefattore anonimo', 290], [5, 'Famiglia Rossi', 75], [20, 'Verdi Industrie S.r.l.', 1282.5], [26, 'Benefattore anonimo', 25], [50, 'Marco83', 128.25], [80, 'Gli amici del Po', 675], [130, 'Benefattore anonimo', 2900], [240, 'Studio Bianchi', 540], [24 * 12, 'Benefattore anonimo', 50], [24 * 20, 'Anna Conti', 290], [24 * 45, 'Benefattore anonimo', 135], [24 * 90, 'Luca Moretti', 25], [24 * 200, 'Cooperativa Il Ponte', 1350], [24 * 400, 'Benefattore anonimo', 290]]
+const LPAGE = 20
+let led = { period: 'month', items: [], shown: LPAGE, sample: false }
+const lsince = period => { const d = new Date(); d.setHours(0, 0, 0, 0); if (period === 'week') d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); else if (period === 'month') d.setDate(1); else if (period === 'year') d.setMonth(0, 1); else if (period !== 'day') return 0; return d.getTime() }
+const sampleFor = period => { const from = lsince(period); return SAMPLE.map(([h, name, amount]) => ({ at: new Date(Date.now() - h * 3600000).toISOString(), name, amount, anonymous: name === 'Benefattore anonimo', kind: 'adozione' })).filter(x => new Date(x.at).getTime() >= from) }
+const eur2 = v => money(v, 'EUR', Number.isInteger(Math.round(v * 100) / 100) ? 0 : 2)
+function renderLedger() {
+  const items = led.items.slice(0, led.shown), total = led.items.reduce((t, x) => t + Number(x.amount || 0), 0)
+  $('#ledgerTotals').innerHTML = `<div><b>${eur2(total)}</b><span>entrati ${L_TXT[led.period]}</span></div><div><b>${num(led.items.length)}</b><span>${led.items.length === 1 ? 'pagamento' : 'pagamenti'} ${L_TXT[led.period]}</span></div>`
+  $('#ledgerSample').classList.toggle('hidden', !led.sample)
+  $('#ledgerList').innerHTML = items.length ? items.map(x => `<li class="lrow ${x.anonymous ? 'anon' : ''} ${led.sample ? 'sample' : ''}"><span class="av" aria-hidden="true">${x.anonymous ? '♡' : esc(initials(x.name))}</span><div><b>${esc(x.name)}</b><small>${esc(ago(x.at))} · ${x.kind === 'rinnovo' ? 'rinnovo adozione' : 'adozione'}</small></div><span class="amt">${eur2(x.amount)}</span></li>`).join('')
+    : `<li class="custempty">Nessun pagamento ${L_TXT[led.period]}. <a href="/app/#adotta">Il prossimo può essere il tuo →</a></li>`
+  $('#ledgerMore').classList.toggle('hidden', led.items.length <= led.shown)
+}
+async function loadLedger(period) {
+  led = { period, items: [], shown: LPAGE, sample: false }
+  document.querySelectorAll('[data-lperiod]').forEach(c => { const on = c.dataset.lperiod === period; c.classList.toggle('on', on); c.setAttribute('aria-selected', String(on)) })
+  try {
+    const all = await fn('public-ledger', { query: { period: 'all' } }).catch(() => null)
+    const d = all && all.count ? await fn('public-ledger', { query: { period } }) : null
+    if (period !== led.period) return
+    if (d) led.items = d.items || []
+    else { led.sample = true; led.items = sampleFor(period) } // registro ancora vuoto: esempio dichiarato
+    renderLedger()
+  } catch { $('#ledgerList').innerHTML = '<li class="custempty">Registro momentaneamente non disponibile. Riprova tra poco.</li>' }
+}
+document.querySelectorAll('[data-lperiod]').forEach(c => c.addEventListener('click', () => loadLedger(c.dataset.lperiod)))
+$('#ledgerMore')?.addEventListener('click', () => { led.shown += LPAGE; renderLedger() })
+
+// ---------------------------------------------------------------- calcolatore ambasciatori
+function ambCalc() {
+  const n = Number($('#ambPeople').value), price = Number($('#ambPlan').value)
+  const paid = Math.round(price * 0.95 * 100) / 100, earn = Math.round(paid * 0.05 * 100) / 100 * n, save = Math.round(price * 0.05 * 100) / 100 * n
+  $('#ambPeopleV').textContent = n; $('#ambEarn').textContent = eur2(earn); $('#ambSave').textContent = eur2(save)
+}
+$('#ambPeople')?.addEventListener('input', ambCalc); $('#ambPlan')?.addEventListener('change', ambCalc)
+if ($('#ambPeople')) ambCalc()
+
+loadPublic(); loadPrice(); loadCust('month'); loadLedger('month')

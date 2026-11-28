@@ -165,3 +165,51 @@ footer{border-top:1px solid var(--line);padding:38px 0;color:#aeb9b3;font-size:1
 #clima .card h3{font-size:19px}
 #impatto .fineprint{margin-top:18px;color:#9fb0a7;font-size:14px}
 @media(max-width:900px){.cards2{grid-template-columns:1fr}}
+
+/* ---- tre promesse */
+.promesse{padding-top:30px}
+.pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:28px}
+.pillar{display:flex;flex-direction:column;gap:10px;text-decoration:none;color:inherit;border:1px solid var(--line);background:linear-gradient(180deg,rgba(110,231,183,.10),rgba(255,255,255,.03));border-radius:26px;padding:26px;transition:transform .15s,border-color .15s}
+.pillar:hover{transform:translateY(-3px);border-color:#6ee7b780}
+.pillar .pnum{color:var(--green);font-weight:850;letter-spacing:.1em;font-size:13px}
+.pillar b{font-size:24px;line-height:1.15;letter-spacing:-.02em;color:#fff}
+.pillar span:not(.pnum){color:#c4cec8;line-height:1.55}
+.pillar i{margin-top:auto;color:var(--green);font-style:normal;font-weight:750}
+.bigsec{padding:84px 0}
+.bigsec.alt{background:linear-gradient(180deg,transparent,rgba(110,231,183,.05) 30%,rgba(110,231,183,.05) 70%,transparent)}
+.bigsec h2{font-size:clamp(34px,5vw,64px)}
+.bigsec .body{font-size:18px}.bigsec .body b{color:#fff}
+.principles.big li{font-size:16px;padding:18px 18px 18px 60px}
+.card.place{padding:30px}.card.place h3{font-size:26px}
+.card.place p{font-size:16px}
+#scuole .fineprint,#trasparenza .fineprint{margin-top:18px;color:#9fb0a7;font-size:14px}
+/* registro pubblico */
+.ledger{margin-top:28px;border:1px solid var(--line);border-radius:28px;padding:24px;background:rgba(255,255,255,.03)}
+.ledger .custhead{margin:0 0 16px}
+.ltotals{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:14px}
+.ltotals div{border-left:2px solid var(--green);padding:6px 16px}.ltotals b{display:block;font-size:clamp(28px,4vw,44px);letter-spacing:-.03em;color:#fff}.ltotals span{color:#aeb9b3;font-size:14px}
+.samplebar{border:1px dashed #f5c26b88;color:#fde7b0;background:rgba(245,194,107,.08);border-radius:14px;padding:10px 14px;font-size:14px;margin-bottom:12px}
+.ledgerlist{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
+.lrow{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;border:1px solid var(--line);border-radius:16px;padding:12px 16px;background:var(--card)}
+.lrow .av{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#6ee7b71f;color:var(--green);font-weight:850}
+.lrow.anon .av{background:#ffffff10;color:#c4cec8}
+.lrow b{color:#fff;display:block;overflow-wrap:anywhere}.lrow small{color:#9fb0a7;font-size:13px}
+.lrow .amt{font-size:20px;font-weight:850;color:var(--green);white-space:nowrap}
+.lrow.sample{opacity:.85}
+/* ambasciatori */
+.ambsec{padding:90px 0;background:radial-gradient(circle at 15% 20%,rgba(110,231,183,.16),transparent 40%),radial-gradient(circle at 90% 80%,rgba(253,230,138,.08),transparent 40%)}
+.slogan{font-size:clamp(40px,6.4vw,84px)!important;line-height:1!important;letter-spacing:-.045em}
+.slogan span{color:var(--green)}
+.ambhero .body{font-size:19px;max-width:760px}.ambhero .body b{color:#fff}
+.ambgrid{display:grid;grid-template-columns:1.1fr .9fr;gap:22px;margin-top:40px;align-items:start}
+.ambsteps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ambsteps li{border:1px solid var(--line);background:var(--card);border-radius:22px;padding:20px}
+.ambsteps span{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--green);color:#08110D;font-weight:900;margin-bottom:12px}
+.ambsteps b{display:block;color:#fff;font-size:18px}.ambsteps small{display:block;color:#bdc7c1;margin-top:6px;line-height:1.5;font-size:14px}
+.ambcalc label{display:block;color:#c4cec8;font-size:14px;margin:14px 0 8px}
+.ambcalc input[type=range]{width:100%;accent-color:#6ee7b7}
+.ambcalc select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#0c1712;color:#fff;font:inherit}
+.ambout{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.ambout div{border-radius:16px;padding:14px;background:rgba(110,231,183,.08)}.ambout span{display:block;color:#aeb9b3;font-size:13px}.ambout b{display:block;font-size:30px;color:var(--green);letter-spacing:-.02em}
+@media(max-width:900px){.pillars,.ambgrid,.ambsteps{grid-template-columns:1fr}.ltotals{grid-template-columns:1fr 1fr}.bigsec{padding:60px 0}}
+@media(max-width:560px){.lrow{grid-template-columns:auto 1fr;}.lrow .amt{grid-column:2;font-size:18px}.ambout{grid-template-columns:1fr}}

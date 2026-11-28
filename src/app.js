@@ -226,8 +226,8 @@ function publicChoice(mode = 'name', custom = '', c = {}, prefix = '') {
     ${opt('name', 'Con il mio nome', esc(realName(c) || 'nome e cognome o ragione sociale'))}
     ${opt('custom', 'Con un nome a scelta', 'un soprannome, la tua famiglia, un gruppo…')}
     <input class="pubcustom ${mode === 'custom' ? '' : 'hidden'}" name="${prefix}public_name" maxlength="40" value="${esc(custom || '')}" placeholder="Es. Famiglia Rossi, Marco83, Gli amici del Po" aria-label="Nome da mostrare">
-    ${opt('anonymous', 'Non mostrare il mio nome', `comparirà “${ANON}”`)}
-    <p class="tiny muted">Vale per la scheda pubblica dell'albero (anche dal QR sull'etichetta) e per la fascetta. Puoi cambiarlo in seguito dall'area personale.</p>
+    ${opt('anonymous', 'Non mostrare il mio nome', `comparirà “${ANON}” sull'albero e “Benefattore anonimo” nel registro`)}
+    <p class="tiny muted">Vale per la scheda pubblica dell'albero (anche dal QR sull'etichetta), per la fascetta e per il <a href="/#trasparenza" target="_blank" rel="noopener">registro pubblico delle entrate</a>, dove l'importo pagato è sempre visibile. Puoi cambiarlo in seguito dall'area personale.</p>
   </fieldset>`
 }
 function publicError(mode, custom) {
