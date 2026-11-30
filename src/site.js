@@ -225,8 +225,6 @@ async function loadCust(period) {
     renderCust()
   } catch { $('#custList').innerHTML = '<li class="custempty">Elenco momentaneamente non disponibile. Riprova tra poco.</li>' }
 }
-document.querySelectorAll('#custodi .chip').forEach(c => c.addEventListener('click', () => loadCust(c.dataset.period)))
-$('#custMore')?.addEventListener('click', () => { cust.shown += CUST_PAGE; renderCust() })
 
 // ---------------------------------------------------------------- registro pubblico delle entrate
 // Finché non ci sono pagamenti reali mostriamo un esempio, dichiarato come tale.
@@ -269,4 +267,4 @@ function ambCalc() {
 $('#ambPeople')?.addEventListener('input', ambCalc); $('#ambPlan')?.addEventListener('change', ambCalc)
 if ($('#ambPeople')) ambCalc()
 
-loadPublic(); loadPrice(); loadCust('month'); loadLedger('month')
+loadPublic(); loadPrice(); loadLedger('month')
