@@ -30,6 +30,9 @@ export default defineConfig({
     rollupOptions: {
       input: {
         site: resolve(import.meta.dirname, 'index.html'),
+        clima: resolve(import.meta.dirname, 'clima.html'),
+        lavoro: resolve(import.meta.dirname, 'lavoro.html'),
+        scuole: resolve(import.meta.dirname, 'scuole.html'),
         app: resolve(import.meta.dirname, 'app/index.html'),
         preview: resolve(import.meta.dirname, 'app-preview/index.html'),
       },

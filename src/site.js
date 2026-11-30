@@ -176,7 +176,7 @@ $('#leadForm').addEventListener('submit', async e => {
     const r = await fn('public-lead', { body })
     out.innerHTML = `<div class="ok"><b>Grazie, richiesta ricevuta.</b><br>Riferimento ${esc(r.reference || '')}. Ti ricontattiamo a breve.</div>`
     f.reset()
-  } catch (err) { out.innerHTML = `<div class="ko">${esc(err.status === 400 ? 'Controlla i dati inseriti.' : errText(err))} In alternativa scrivi a <a href="mailto:hello@sylverra.com">hello@sylverra.com</a>.</div>` }
+  } catch (err) { out.innerHTML = `<div class="ko">${esc(err.status === 400 ? 'Controlla i dati inseriti.' : errText(err))} In alternativa scrivi a <a href="mailto:info@sylverra.org">info@sylverra.org</a>.</div>` }
   finally { btn.disabled = false }
 })
 

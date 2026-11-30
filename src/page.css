@@ -1,0 +1,80 @@
+/* Pagine di approfondimento (dossier): clima, lavoro a Ferrara, scuole */
+.dhero{position:relative;padding:72px 0 56px;overflow:hidden}
+.dhero.ph{min-height:62vh;display:flex;align-items:flex-end;background-size:cover;background-position:center}
+.dhero.ph::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,17,13,.35),rgba(8,17,13,.92) 85%)}
+.dhero .wrap{position:relative}
+.dhero h1{font-size:clamp(40px,6.6vw,86px);line-height:.98;letter-spacing:-.045em;margin:14px 0 18px;max-width:1000px}
+.dhero h1 span{color:var(--green)}
+.dhero .lead{max-width:780px;font-size:clamp(17px,2vw,21px);color:#d8e2dc;line-height:1.6}
+.crumbs{font-size:13px;color:#9fb0a7}.crumbs a{color:#c4cec8}
+.credit{position:absolute;right:14px;bottom:10px;font-size:11px;color:#c4cec8cc;z-index:1}.credit a{color:inherit}
+.dtoolbar{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.kfacts{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:34px}
+.kfacts div{border:1px solid var(--line);background:var(--card);border-radius:22px;padding:20px}
+.kfacts b{display:block;font-size:clamp(30px,3.6vw,46px);letter-spacing:-.035em;color:#fff;line-height:1.05}
+.kfacts span{display:block;color:#bdc7c1;font-size:14px;margin-top:8px;line-height:1.45}
+.kfacts small{display:block;color:#7f948a;font-size:11px;margin-top:8px}
+.dsec{padding:64px 0;border-top:1px solid var(--line)}
+.dsec h2{font-size:clamp(30px,4.2vw,52px)}
+.dsec h3{font-size:22px;margin:28px 0 10px;color:#fff}
+.dsec p,.dsec li{color:#c4cec8;line-height:1.7;font-size:17px}
+.dsec b{color:#fff}
+.prose{max-width:860px}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+.dcard{border:1px solid var(--line);background:var(--card);border-radius:26px;padding:26px}
+.dcard h3{margin-top:0}
+.dcard .tag2{margin-bottom:12px}
+.figure{margin:26px 0 0;border:1px solid var(--line);border-radius:26px;padding:22px;background:rgba(255,255,255,.03)}
+.figure figcaption{color:#9fb0a7;font-size:13px;margin-top:12px;line-height:1.5}
+.figure svg{width:100%;height:auto;display:block}
+.photo2{margin:0;border-radius:26px;overflow:hidden;position:relative;min-height:320px;background-size:cover;background-position:center;border:1px solid var(--line)}
+.photo2 figcaption{position:absolute;left:0;right:0;bottom:0;padding:14px 16px;background:linear-gradient(180deg,transparent,rgba(8,17,13,.9));font-size:12px;color:#c4cec8}
+.photo2 figcaption a{color:inherit}
+.dtable{width:100%;border-collapse:collapse;margin-top:16px;font-size:15px}
+.dtable th,.dtable td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.dtable th{color:#9fb0a7;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.dtable td{color:#d8e2dc}.dtable td b{color:#fff}
+.dtable .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.status{display:inline-block;white-space:nowrap;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;background:#f5c26b22;color:#fde7b0}
+.status.ok{background:#6ee7b722;color:#b7f7d4}
+.contact{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:#aeb9b3;line-height:1.7}
+.contact a{color:var(--green)}
+.phases{list-style:none;padding:0;margin:24px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;counter-reset:ph}
+.phases li{border:1px solid var(--line);background:var(--card);border-radius:22px;padding:22px;counter-increment:ph}
+.phases li::before{content:"Fase " counter(ph);display:block;color:var(--green);font-weight:850;font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px}
+.phases b{display:block;font-size:19px;margin-bottom:6px}
+.sources{columns:2;column-gap:32px;padding-left:18px}
+.sources li{font-size:14px;margin:0 0 10px;break-inside:avoid;color:#aeb9b3}
+.sources a{color:#c4cec8}
+.scen{display:grid;grid-template-columns:1.1fr .9fr;gap:22px;align-items:start}
+.scen label{display:block;color:#c4cec8;font-size:14px;margin:16px 0 8px}
+.scen input[type=range]{width:100%;accent-color:#6ee7b7}
+.scen output{color:#fff;font-weight:800}
+.scenout{display:grid;gap:12px}
+.scenout div{border-radius:18px;padding:16px;background:rgba(110,231,183,.08)}
+.scenout span{display:block;color:#aeb9b3;font-size:13px}.scenout b{display:block;font-size:30px;color:var(--green);letter-spacing:-.02em}
+.callout{margin-top:22px;border:1px solid #6ee7b755;background:rgba(110,231,183,.07);border-radius:22px;padding:20px 22px;color:#d8f5e6;line-height:1.65}
+.callout b{color:#fff}
+.honest{margin-top:16px;border:1px dashed #f5c26b88;background:rgba(245,194,107,.07);border-radius:18px;padding:14px 18px;color:#fde7b0;font-size:15px;line-height:1.6}
+.ctaband{padding:70px 0;text-align:center;border-top:1px solid var(--line);background:radial-gradient(circle at 50% 0%,rgba(110,231,183,.16),transparent 60%)}
+.ctaband h2{font-size:clamp(32px,4.6vw,58px);max-width:900px;margin:0 auto 14px}
+.ctaband p{color:#c4cec8;max-width:720px;margin:0 auto;font-size:18px;line-height:1.6}
+.ctaband .actions{justify-content:center}
+.morelink{display:inline-flex;align-items:center;gap:8px;margin-top:18px;color:var(--green);font-weight:800;text-decoration:none}
+.morelink:hover{text-decoration:underline}
+@media(max-width:900px){.kfacts{grid-template-columns:1fr 1fr}.dgrid,.scen,.phases{grid-template-columns:1fr}.sources{columns:1}.dhero.ph{min-height:54vh}}
+@media(max-width:560px){.kfacts{grid-template-columns:1fr}.dtable{font-size:14px}.dtable th:nth-child(n+4),.dtable td:nth-child(n+4){display:none}}
+/* stampa: il dossier diventa un PDF pulito */
+@media print{
+  :root{--card:#fff;--line:#ccc}
+  body{background:#fff!important;color:#111!important}
+  header.top,.navcta,.dtoolbar,.ctaband .actions,footer .foot>div:nth-child(2){display:none!important}
+  .dhero.ph{min-height:0;background:none!important;padding:20px 0}.dhero.ph::before{display:none}
+  .dhero h1,.dsec h2,.dsec h3,.dsec b,.kfacts b,.dtable td b,.dcard h3{color:#111!important}
+  .dhero .lead,.dsec p,.dsec li,.kfacts span,.dtable td,.contact,.figure figcaption{color:#333!important}
+  .kfacts div,.dcard,.figure,.photo2{border-color:#ccc;background:#fff;break-inside:avoid}
+  .dsec{padding:24px 0;break-inside:auto}
+  .photo2{min-height:220px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  a{color:#111!important}
+  .eyebrow,.dhero h1 span,.scenout b{color:#0a6b46!important}
+}
